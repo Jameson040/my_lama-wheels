@@ -1,0 +1,34 @@
+name: Build Llama-CPP Wheel
+on: workflow_dispatch
+
+# This gives the automatic token permission to save the release file
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install Build Tools
+        run: pip install build wheel setuptools scikit-build-core
+
+      - name: Build Wheel
+        run: |
+          export CMAKE_ARGS="-DGGML_NATIVE=OFF -DGGML_BLAS=OFF" 
+          pip wheel llama-cpp-python --no-cache-dir --wheel-dir dist/
+
+      - name: Create Release
+        id: create_release
+        uses: softprops/action-gh-release@v2 # Trusted tool link: https://github.com/softprops/action-gh-release
+        with:
+          tag_name: v0.1
+          name: Llama-CPP Python 3.13 Wheel
+          files: dist/*.whl
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
